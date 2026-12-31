@@ -86,3 +86,4 @@ If this doesn't match an email verified on your GitHub account, the commits will
 ## How your data is stored
 
 Habits live in `habits.json`, tracked alongside the code so your history travels with the repo. Every habit has a `created` date and a map of `date -> completed`. Nothing here ever handles your git credentials directly — it shells out to your already-authenticated `git`.
+- **2026-10-20** — 100% done. Every single habit checked off. 💪
