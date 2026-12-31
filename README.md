@@ -1,89 +1,145 @@
 # Hagit
 
-A terminal-based habit tracker with a constantly-visible weekly grid — and it can push your habit data straight to a GitHub repo, so your streaks live in your commit history (and, if you want, your GitHub contribution graph).
+An ASCII-art habit tracker for your terminal. Tick off habits, grow a garden, and push your history to GitHub so your streaks live in your commits.
 
 ```
-============================================================
-                 WEEKLY HABIT TRACKER
-============================================================
-          Week of 2026-10-19 to 2026-10-25
+ _   _    _    ____ ___ _____              .---------------------------.
+| | | |  / \  / ___|_ _|_   _|     /\_/\   | Nearly there. Keep going! |
+| |_| | / _ \| |  _ | |  | |      ( o.o ) <---------------------------'
+|  _  |/ ___ \ |_| || |  | |       > ^ <
+|_| |_/_/   \_\____|___| |_|      (_/ \_)~~
 
-Habit           Mon   Tue   Wed★  Thu   Fri   Sat   Sun     %
-----------------------------------------------------------------
-Read            [x]   [x]   [ ]   [ ]   [ ]   [ ]   [ ]    29%
-Workout         [x]   [ ]   [ ]   [ ]   [ ]   [ ]   [ ]    14%
+[ 1 WEEK ]  2 GARDEN    3 HISTORY    4 STATS    5 TROPHIES
+==============================================================================
+  THIS WEEK  Dec 28 - Jan 03, 2027
 
-Legend: [x] = completed, [ ] = not completed, ★ = today
+                     MON  TUE  WED  THU  FRI  SAT  SUN    WEEK      STREAK
+                      28   29   30   31   01   02   03
+> Read               [#]  [#]  [#]  <#>   .    .    .    [####---]  41d ***
+  Gym                [#]  [#]  [#]  [#]   .    .    .    [####---]   9d **
+  Meditate           [#]  [#]  [#]  [#]   .    .    .    [####---]  18d ***
+  Study              [#]  [#]  [#]  [ ]   .    .    .    [###----]   4d *
+  Drink water        [ ]  [#]  [ ]  [#]   .    .    .    [##-----]   1d *
+  Floss              [ ]  [ ]  [ ]  [ ]   .    .    .    [-------]   -
+
+
+                                                                          |>
+                                                                          |
+                                           o             _________________|___
+                                          /|\   _________|
+                                       ___/_\___|        |
+                              _________|        |        |
+                     _________|        |        |        |
+            _________|        |        |        |        |
+      ______|        |        |        |        |        |
+                        2 more to reach the flag today
 ```
 
-## Features
+Keep a streak going and that habit's plant grows from sprout to bud, flower, blooms and finally a tree at 30 days. Miss a day and it wilts until you tick it again.
 
-- Always-on weekly grid view (Monday–Sunday), redrawn after every command
-- Simple commands to add, remove, complete, and uncheck habits
-- Per-habit weekly completion percentage, color-coded
-- Optional one-command sync to a GitHub repo (`connect`, `push`/`sync`, `pull`)
-- Logs a celebratory note in this README whenever every habit is completed for a day
+```
+                  .--.                                               \ | /
+               .-(    ).                                            -- O --
+              (___.__)__)                                            / | \
+       .@@@.          _ _         _ _   _ _
+     .@@o@@@@.       (_*_)       (_*_) (_*_)
+    @@@@@@@o@@@      (_|_)       (_|_) (_|_)         .
+   '@@o@@@@@@'         |            \ _ /           (|)
+     '@|||@'         \ | /         \ \|/ /        _  |  _          _   _
+       |||            \|/           \_|_/          \_|_/         (_\ /_)
+      /|||\            |              |              |              |
+^~~"~^~~~,~~^~~"~^~~~,~~^~~"~^~~~,~~^~~"~^~~~,~~^~~"~^~~~,~~^~~"~^~~~,~~^~~"~^
+     >Read<           Gym         Meditate         Study       Drink water
+```
 
-## Requirements
+## Quick start
 
-- Python 3.8+
-- `git` installed and on your `PATH`
-- No third-party packages — everything used is in the Python standard library
-
-## Download
-
-Clone the repo:
+Needs Python 3.8+ and nothing else. (`git` is only used for syncing.)
 
 ```bash
 git clone https://github.com/Kngq/Hagit.git
 cd Hagit
+python3 hagit.py --demo   # look around with made-up habits; nothing is saved
+python3 hagit.py          # your own habits
 ```
 
-Or just download `habit_tracker.py` directly if you don't need the sync-to-GitHub feature.
+The full-screen app runs on macOS, Linux and WSL, in a window at least 78x20. Colour is used when available; set `NO_COLOR=1` to turn it off.
 
-## Usage
+## Views
 
-Run it:
+| Key | View | What's there |
+|---|---|---|
+| `1` | Week | Tick boxes, streaks, and a climber who goes up a stair per habit |
+| `2` | Garden | One plant per habit, under a sky that clears as you finish the day |
+| `3` | History | Heatmap of the last 34 weeks, plus your best weekdays |
+| `4` | Stats | 30-day rate, current and best streaks, ticks per week |
+| `5` | Trophies | Eight cups to win |
 
-```bash
-python3 habit_tracker.py
-```
+There's also a cat. It wakes up when you start ticking things. Finish every habit for the day and you get fireworks.
 
-You'll land on the weekly grid with a `>` prompt underneath. Available commands:
+## Keys
 
-| Command | Description |
+| Key | Action |
 |---|---|
-| `add <habit_name>` | Add a new habit |
-| `remove <habit_name>` | Remove a habit |
-| `complete <habit_name> [date]` | Mark a habit completed (date is `YYYY-MM-DD`, defaults to today) |
-| `uncheck <habit_name> [date]` | Unmark a habit for a date |
-| `connect <github-repo-url>` | Link this tracker to a GitHub repo |
-| `push` / `sync` | Commit and push your current habit data |
-| `pull` | Pull the latest habit data from the connected repo |
-| `help` | Show the command list |
-| `quit` / `exit` | Exit |
+| arrows or `h` `j` `k` `l` | Move; going left past Monday opens the week before |
+| `space` or `enter` | Tick or untick |
+| `t` | Jump back to today |
+| `a` / `r` / `d` | Add, rename, delete a habit |
+| `s` / `p` | Push to / pull from GitHub |
+| `:` | Type a command |
+| `?` | Help |
+| `q` | Quit |
 
-### Syncing your habits to GitHub
+## Commands
 
-1. Create a repo on GitHub (a private one is fine).
-2. Make sure `git` is authenticated for pushing — either an SSH key added to your GitHub account, or a credential helper/PAT set up for HTTPS.
-3. Inside the tracker, run:
-
-   ```
-   > connect https://github.com/<you>/<your-repo>.git
-   ```
-
-4. From then on, running `push` (or `sync`) commits `habits.json` and this README, and pushes them up.
-
-**Want the commits to show up on your GitHub profile's contribution graph?** Git attributes commits by the email in your local git config, not by who's typing — so that email needs to match a verified email on your GitHub account. Set it (globally, or just for this repo by dropping `--global`):
+These work after `:` in the app, or straight from your shell:
 
 ```bash
-git config --global user.email "your-github-email@example.com"
+python3 hagit.py done gym              # any unique start of the name works
+python3 hagit.py done gym yesterday    # or a date: 2026-10-19
+python3 hagit.py undo gym
+python3 hagit.py add Read 20 pages
+python3 hagit.py rename gym to lifting
+python3 hagit.py remove lifting        # needs the full name
+python3 hagit.py push
+python3 hagit.py show garden           # shell only: print one view and exit
 ```
 
-If this doesn't match an email verified on your GitHub account, the commits will still push fine, they just won't count toward your contribution graph.
+`complete`, `uncheck` and `sync` still work too.
 
-## How your data is stored
+## Syncing to GitHub
 
-Habits live in `habits.json`, tracked alongside the code so your history travels with the repo. Every habit has a `created` date and a map of `date -> completed`. Nothing here ever handles your git credentials directly — it shells out to your already-authenticated `git`.
+1. Create a repo on GitHub (private is fine).
+2. Make sure `git` can already push from your machine, with an SSH key or a credential helper.
+3. In the app, press `:` and type `connect https://github.com/<you>/<repo>.git`.
+
+After that, `s` commits `habits.json` and this README and pushes them. Other files you have staged are left alone.
+
+For the commits to count on your GitHub contribution graph, your git email must match a verified email on your account:
+
+```bash
+git config --global user.email "you@example.com"
+```
+
+## Your data
+
+Habits live in `habits.json` next to the code: a `created` date per habit and the days it was done. To keep it elsewhere, use `--file path/to/habits.json`.
+
+## Development
+
+| File | Job |
+|---|---|
+| `hagit.py` | Keys, prompts, commands |
+| `views.py` | Draws each screen |
+| `art.py` | The ASCII art |
+| `tracker.py` | Data, streaks, GitHub sync |
+
+```bash
+python3 -m unittest
+```
+
+## Completion Log
+
+Days when every habit got done:
+
 - **2026-10-20** — 100% done. Every single habit checked off. 💪
