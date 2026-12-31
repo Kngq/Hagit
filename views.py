@@ -134,7 +134,7 @@ def header(st, compact):
 
 
 HINTS = {
-    "week": "arrows move   space tick   a add   r rename   d delete",
+    "week": "arrows move  space tick  a add  r rename  d delete",
     "garden": "arrows pick a plant   space tick today   a add",
     "history": "up/down pick a habit",
     "stats": "up/down pick a habit",
