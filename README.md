@@ -73,7 +73,13 @@ To open Hagit from Spotlight, Launchpad or the Dock instead of typing a command:
 ./install_app.sh
 ```
 
-This puts `Hagit.app` in your Applications folder. Opening it starts Hagit in a Terminal window, and quitting Hagit closes that window. The app runs the code in this folder, so changes here show up right away; if you move the folder, run `install_app.sh` again. To uninstall, drag the app to the Trash. Your habits stay in this folder.
+This puts `Hagit.app` in your Applications folder. Opening it starts Hagit in its own terminal window. The app runs the code in this folder, so changes here show up right away; if you move the folder, run `install_app.sh` again. To uninstall, drag the app to the Trash. Your habits stay in this folder.
+
+It uses whichever terminal your Mac opens scripts with, normally Terminal. To pick another, name it:
+
+```bash
+./install_app.sh Ghostty
+```
 
 ## Views
 

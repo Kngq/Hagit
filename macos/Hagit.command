@@ -1,9 +1,15 @@
 #!/bin/bash
-# Runs inside the Terminal window that Hagit.app opens.
+# Runs inside the terminal window that Hagit.app opens.
 here="$(cd "$(dirname "$0")" && pwd)"
 project="$(cat "$here/project")"
 python="$(cat "$here/python")"
 [ -x "$python" ] || python=python3
+
+# Some terminals close the window as soon as we exit, so hold errors on screen.
+fail() {
+    read -r -p "Press return to close. "
+    exit 1
+}
 
 printf '\033[8;40;88t\033]0;Hagit\007'  # 88x40 window, titled Hagit
 clear
@@ -11,12 +17,13 @@ if [ ! -f "$project/hagit.py" ]; then
     echo "Hagit's folder has moved. It used to be here:"
     echo "  $project"
     echo "Run install_app.sh again from its new place."
-    exit 1
+    fail
 fi
-"$python" "$project/hagit.py" || exit  # leave errors on screen
+"$python" "$project/hagit.py" || fail
 
-# Close this window after quitting. The helper needs its own session so that
+# Apple's Terminal keeps the window after quitting, so close it. The helper needs its own session so that
 # Terminal doesn't count it as still running in the window.
+[ "$TERM_PROGRAM" = Apple_Terminal ] || exit 0
 "$python" - "$(tty)" <<'PY'
 import subprocess, sys
 script = '''on run argv
