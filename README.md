@@ -65,6 +65,16 @@ python3 hagit.py          # your own habits
 
 The full-screen app runs on macOS, Linux and WSL, in a window at least 78x20. Colour is used when available; set `NO_COLOR=1` to turn it off.
 
+### Mac app
+
+To open Hagit from Spotlight, Launchpad or the Dock instead of typing a command:
+
+```bash
+./install_app.sh
+```
+
+This puts `Hagit.app` in your Applications folder. Opening it starts Hagit in a Terminal window, and quitting Hagit closes that window. The app runs the code in this folder, so changes here show up right away; if you move the folder, run `install_app.sh` again. To uninstall, drag the app to the Trash. Your habits stay in this folder.
+
 ## Views
 
 | Key | View | What's there |
@@ -133,6 +143,7 @@ Habits live in `habits.json` next to the code: a `created` date per habit and th
 | `views.py` | Draws each screen |
 | `art.py` | The ASCII art |
 | `tracker.py` | Data, streaks, GitHub sync |
+| `install_app.sh`, `macos/` | The Mac app |
 
 ```bash
 python3 -m unittest
