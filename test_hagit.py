@@ -8,6 +8,7 @@ import unittest
 from datetime import date, timedelta
 
 import hagit
+import themes
 import views
 from tracker import LOG_HEADING, HabitTracker, HagitError, demo_tracker
 
@@ -140,6 +141,43 @@ class ViewTests(Base):
                 st.refresh()
                 text = "\n".join(map(views.plain, views.frame(st, 80, 24)))
                 self.assertIn(mark.format(f"habit{row}"), text)
+
+
+class ThemeTests(Base):
+    def setUp(self):
+        super().setUp()
+        old = os.environ.get("XDG_CONFIG_HOME")
+        os.environ["XDG_CONFIG_HOME"] = self.dir
+        self.addCleanup(views.set_theme, themes.DEFAULT)
+        self.addCleanup(lambda: os.environ.pop("XDG_CONFIG_HOME") if old is None
+                        else os.environ.update(XDG_CONFIG_HOME=old))
+
+    def test_choice_is_remembered(self):
+        self.assertEqual(themes.load(), themes.DEFAULT)
+        hagit.run_command(self.t, ["theme", "Ocean"])
+        self.assertEqual(themes.load(), "ocean")
+        with self.assertRaises(HagitError):
+            hagit.run_command(self.t, ["theme", "nope"])
+        themes.save("gone-in-a-later-version")
+        self.assertEqual(themes.load(), themes.DEFAULT)
+
+    def test_demo_saves_nothing(self):
+        hagit.run_command(demo_tracker(TODAY), ["theme", "ocean"])
+        self.assertEqual(themes.load(), themes.DEFAULT)
+
+    def test_themes_change_colour_only(self):
+        st = views.State(demo_tracker(TODAY), TODAY)
+        st.refresh()
+        seen, texts = set(), set()
+        for name in themes.THEMES:
+            views.set_theme(name)
+            lines = views.frame(st, 80, 40)
+            seen.add("".join(lines))
+            texts.add(views.plain("".join(lines)))
+            picker = views.theme_picker(st, name, 78, 20)
+            self.assertIn("escape cancel", views.plain(picker[-1]))
+            self.assertTrue(all(views.width(x) <= 78 for x in picker))
+        self.assertEqual((len(seen), len(texts)), (len(themes.THEMES), 1))
 
 
 class SyncTests(Base):

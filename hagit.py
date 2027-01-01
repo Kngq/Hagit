@@ -16,6 +16,7 @@ import sys
 import time
 from datetime import date, timedelta
 
+import themes
 import views
 from tracker import HabitTracker, HagitError, demo_tracker
 
@@ -48,6 +49,16 @@ def run_command(tracker, words):
         return tracker.push()
     if verb == "pull":
         return tracker.pull()
+    if verb == "theme":
+        if not rest:
+            return "Themes: " + ", ".join(themes.THEMES)
+        name = rest[0].lower()
+        if name not in themes.THEMES:
+            raise HagitError(f"No theme called '{name}'. Try: {', '.join(themes.THEMES)}")
+        views.set_theme(name)
+        if tracker.data_file:  # the demo saves nothing
+            save_theme(name)
+        return f"Theme set to {name}."
     if not rest:
         if verb in ("add", "remove", "done", "complete", "undo", "uncheck", "rename", "connect"):
             raise HagitError(f"'{verb}' needs something after it. Press ? for examples.")
@@ -69,6 +80,13 @@ def run_command(tracker, words):
         name = " ".join(rest[:-1]) if day else text
         return tracker.set_done(name, day or date.today(), verb in ("done", "complete"))
     raise HagitError(f"Unknown command '{verb}'. Press ? for the list.")
+
+
+def save_theme(name):
+    try:
+        themes.save(name)
+    except OSError as e:
+        raise HagitError(f"Using {name}, but couldn't remember it: {e}")
 
 
 # ---- terminal ------------------------------------------------------------
@@ -240,6 +258,8 @@ class App:
             words = self.ask(":").split()
             if words:
                 self.command(words)
+        elif key == "c":
+            self.pick_theme()
         elif key == "?":
             self.help()
 
@@ -281,6 +301,8 @@ class App:
             self.term.keys.insert(0, "quit")
         elif verb == "help":
             self.help()
+        elif verb == "theme" and len(words) == 1:
+            self.pick_theme()
         elif verb in SYNC_COMMANDS:
             # Leave full-screen so git or ssh can ask for a password.
             self.term.stop()
@@ -330,6 +352,26 @@ class App:
         self.st.message = ""
         return key in ("y", "Y")
 
+    def pick_theme(self):
+        """Live preview: the screen takes on each theme as you move."""
+        before = views.current_theme()
+        names = list(themes.THEMES)
+        at = names.index(before)
+        while True:
+            views.set_theme(names[at])
+            self.term.draw(views.theme_picker(self.st, names[at], *self.size()))
+            key = self.term.key(60)
+            if key in ("down", "j", "right", "l", "c", "tab"):
+                at = (at + 1) % len(names)
+            elif key in ("up", "k", "left", "h", "backtab"):
+                at = (at - 1) % len(names)
+            elif key in ("enter", " "):
+                self.say(run_command(self.tracker, ["theme", names[at]]))
+                return
+            elif key in ("escape", "q", "quit"):
+                views.set_theme(before)
+                return
+
     def help(self):
         cols, rows = self.size()
         pad = " " * max(0, (cols - views.WIDTH) // 2)
@@ -357,7 +399,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="An ASCII-art habit tracker for the terminal.",
         epilog="commands: show [week|garden|history|stats|trophies], done, undo, add, "
-               "remove, rename <old> to <new>, connect <url>, push, pull")
+               "remove, rename <old> to <new>, theme [name], connect <url>, push, pull")
     parser.add_argument("--demo", action="store_true",
                         help="use made-up habits; nothing is saved")
     parser.add_argument("--file", default=DEFAULT_FILE, help="habit data to use")
@@ -366,6 +408,7 @@ def main():
 
     tracker = demo_tracker(date.today()) if args.demo else HabitTracker(args.file)
     words = args.command
+    views.set_theme(themes.load())
     if words and words[0] != "show":
         print(run_command(tracker, words))
         return

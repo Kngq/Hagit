@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 import art
+import themes
 from tracker import longest_run
 
 WIDTH = 78
@@ -15,17 +16,27 @@ VIEWS = ["week", "garden", "history", "stats", "trophies"]
 
 # ---- colour and measuring ------------------------------------------------
 
-COLORS = {
-    "bold": "1", "dim": "2", "red": "31", "green": "32", "yellow": "33",
-    "blue": "34", "magenta": "35", "cyan": "36", "invert": "7",
-}
+EFFECTS = {"bold": "1", "dim": "2", "invert": "7"}
+CODES = {}  # style name -> escape code, filled in by set_theme
 ANSI = re.compile(r"\033\[[0-9;]*m")
 
 
+def set_theme(name):
+    CODES["theme"] = name
+    CODES.update(EFFECTS)
+    CODES.update(themes.THEMES[name][1])
+
+
+def current_theme():
+    return CODES["theme"]
+
+
+set_theme(themes.DEFAULT)
+
+
 def paint(text, *styles):
-    if not text or not styles:
-        return text
-    return f"\033[{';'.join(COLORS[s] for s in styles)}m{text}\033[0m"
+    codes = ";".join(filter(None, (CODES[s] for s in styles)))
+    return f"\033[{codes}m{text}\033[0m" if text and codes else text
 
 
 def plain(text):
@@ -134,8 +145,8 @@ def header(st, compact):
 
 
 HINTS = {
-    "week": "arrows move  space tick  a add  r rename  d delete",
-    "garden": "arrows pick a plant   space tick today   a add",
+    "week": "arrows move  space tick  a add  d delete",
+    "garden": "arrows move  space tick today  a add",
     "history": "up/down pick a habit",
     "stats": "up/down pick a habit",
     "trophies": "up/down scroll",
@@ -144,7 +155,7 @@ HINTS = {
 
 def footer(st):
     return [paint("-" * WIDTH, "cyan"),
-            st.message or paint(HINTS[st.view] + "   s sync   ? help   q quit", "dim")]
+            st.message or paint(HINTS[st.view] + "  c colors  s sync  ? help  q quit", "dim")]
 
 
 def frame(st, cols, rows):
@@ -507,6 +518,30 @@ def trophies_view(st, room):
     return lines, st.scroll
 
 
+# ---- theme picker --------------------------------------------------------
+
+def theme_picker(st, chosen, cols, rows):
+    """Whole-screen list of themes, drawn in the one being tried."""
+    listing = [paint("  PICK A THEME", "bold"), ""]
+    for name, (about, _) in themes.THEMES.items():
+        set_theme(name)  # so each sample shows its own colours
+        sample = (paint("[##", "green") + paint("==", "yellow") + paint("--]", "red")
+                  + paint(" @", "magenta") + paint(" ~", "blue") + paint(" |", "cyan"))
+        set_theme(chosen)
+        label = (paint("> " + name.ljust(9), "bold", "yellow") if name == chosen
+                 else "  " + name.ljust(9))
+        listing.append(f"{label} {sample}  " + paint(about, "dim"))
+    flower = [""] * 3 + [
+        "".join(paint(ch, PLANT_COLORS.get(ch, "green")) if ch != " " else ch for ch in row)
+        for row in art.PLANTS[2][2]]
+    body = [fit(line, WIDTH - 9) + (flower[i] if i < len(flower) else "")
+            for i, line in enumerate(listing)]
+    top = header(st, compact=rows < 32)
+    lines = top + body + ["", paint("  up/down try one   enter keep it   escape cancel", "dim")]
+    pad = " " * max(0, (cols - WIDTH) // 2)
+    return [pad + clip(line, WIDTH) for line in lines[:rows]]
+
+
 # ---- celebration and help ------------------------------------------------
 
 def fireworks(step, rows, seed):
@@ -542,6 +577,7 @@ HELP = """\
     t             jump back to today
     a / r / d     add, rename, delete a habit
     s / p         push to GitHub / pull from GitHub
+    c             pick a color theme
     :             type a command
     q             quit
 
@@ -550,4 +586,5 @@ HELP = """\
     undo <habit> [date]        untick
     add <habit>                remove <habit>
     rename <old> to <new>      connect <repo-url>
-    push                       pull""".splitlines()
+    push                       pull
+    theme                      theme <name>""".splitlines()
