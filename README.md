@@ -93,6 +93,14 @@ It uses whichever terminal your Mac opens scripts with, normally Terminal. To pi
 
 There's also a cat. It wakes up when you start ticking things. Finish every habit for the day and you get fireworks.
 
+## Color themes
+
+Press `c` to try themes live, then `enter` to keep one. Or set it by name with `python3 hagit.py theme ocean`.
+
+`classic` (your terminal's own colors), `forest`, `ocean`, `sunset`, `candy`, `matrix`, `paper` (for light backgrounds), `mono`
+
+Your choice is saved in `~/.config/hagit/theme`, so each computer can have its own. To add a theme, add a line to `themes.py`.
+
 ## Keys
 
 | Key | Action |
@@ -102,6 +110,7 @@ There's also a cat. It wakes up when you start ticking things. Finish every habi
 | `t` | Jump back to today |
 | `a` / `r` / `d` | Add, rename, delete a habit |
 | `s` / `p` | Push to / pull from GitHub |
+| `c` | Pick a color theme |
 | `:` | Type a command |
 | `?` | Help |
 | `q` | Quit |
@@ -148,6 +157,7 @@ Habits live in `habits.json` next to the code: a `created` date per habit and th
 | `hagit.py` | Keys, prompts, commands |
 | `views.py` | Draws each screen |
 | `art.py` | The ASCII art |
+| `themes.py` | Color themes |
 | `tracker.py` | Data, streaks, GitHub sync |
 | `install_app.sh`, `macos/` | The Mac app |
 
